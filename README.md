@@ -51,7 +51,7 @@ This script acts as the agent's **"subconscious memory"**.
 ### 3. 🔄 The Memory Harness (`scripts/harness.py`)
 This script acts as the **ETL (Extract, Transform, Load)** pipeline for transcripts.
 - **Trigger**: Hooked into Antigravity's `Stop` lifecycle event via `hooks.json` (runs in the background).
-- **Mechanism**: Scans the `~/.gemini/antigravity-ide/brain/` directory for conversation UUIDs.
+- **Mechanism**: Scans `~/.gemini/antigravity/brain/` and `~/.gemini/antigravity-ide/brain/` (configurable via `ANTIGRAVITY_BRAIN_DIR`) for conversation UUIDs.
 - **Processing**: Parses `transcript_full.jsonl` (fallback to `transcript.jsonl`). Uses regex heuristics to determine the workspace context. Filters for `USER_INPUT` and `PLANNER_RESPONSE` outputs, then bulk inserts them into `memory.db`, triggering the FTS5 sync.
 
 ### 4. 📜 Explicit Rule Consolidation (`scripts/consolidate.py`)
@@ -110,6 +110,26 @@ Install this plugin globally (for all projects) or locally (for a single workspa
      ]
    }
    ```
+
+## ✅ Verifying Installation
+From the `persistent-memory-plugin` directory, run:
+
+```bash
+python ./scripts/harness.py status
+```
+
+This checks detected brain directories, discovered transcripts, `memory.db` schema/FTS5 health, and indexed counts without modifying the database. To index transcripts manually or test search:
+
+```bash
+python ./scripts/harness.py update
+python ./scripts/harness.py search "<keyword>"
+```
+
+To run the unit test suite from the repository root:
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ## 🗑️ Uninstallation
 To remove the plugin, simply delete the `persistent-memory-plugin` directory and remove its entry from your `plugins.json`.
